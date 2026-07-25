@@ -1,7 +1,11 @@
-﻿using System;
+﻿// This file has been modified by Microsoft on 4/2020.
+
+using GoogleTestAdapter.Common;
+using Microsoft.Win32.SafeHandles;
+using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using GoogleTestAdapter.Common;
+using System.Text;
 
 namespace GoogleTestAdapter.DiaResolver
 {
@@ -104,17 +108,26 @@ namespace GoogleTestAdapter.DiaResolver
             // ReSharper disable once InconsistentNaming
             public const ushort IMAGE_DIRECTORY_ENTRY_IMPORT = 1;
 
-            [DllImport("imageHlp.dll", CallingConvention = CallingConvention.Winapi, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true)]
+            [DllImport("imageHlp.dll", CallingConvention = CallingConvention.Winapi, CharSet = CharSet.Ansi, BestFitMapping = false, ThrowOnUnmappableChar = true, SetLastError = true)]
             public static extern bool MapAndLoad(string imageName, string dllPath, LOADED_IMAGE* loadedImage, bool dotDll, bool readOnly);
 
-            [DllImport("imageHlp.dll", CallingConvention = CallingConvention.Winapi)]
+            [DllImport("imageHlp.dll", CallingConvention = CallingConvention.Winapi, SetLastError = true)]
             public static extern bool UnMapAndLoad(ref LOADED_IMAGE loadedImage);
 
-            [DllImport("dbghelp.dll", CallingConvention = CallingConvention.Winapi)]
-            public static extern void* ImageDirectoryEntryToData(IntPtr pBase, byte mappedAsImage, ushort directoryEntry, uint* size);
+            [DllImport("dbghelp.dll", EntryPoint = "ImageDirectoryEntryToData", CallingConvention = CallingConvention.Winapi, SetLastError = true)]
+            private static extern void* _ImageDirectoryEntryToData(IntPtr pBase, byte mappedAsImage, ushort directoryEntry, uint* size);
+            public static void* ImageDirectoryEntryToData(IntPtr pBase, byte mappedAsImage, ushort directoryEntry, uint* size)
+            {
+                // DbgHelp function ImageDirectoryEntryToData returns null in some cases without calling SetLastError. We thus set last error before calling the actual function to have a known value in these cases.
+                SetLastError(0);
+                return _ImageDirectoryEntryToData(pBase, mappedAsImage, directoryEntry, size);
+            }
 
-            [DllImport("dbghelp.dll", CallingConvention = CallingConvention.Winapi)]
+            [DllImport("dbghelp.dll", CallingConvention = CallingConvention.Winapi, SetLastError = true)]
             public static extern IntPtr ImageRvaToVa(IntPtr pNtHeaders, IntPtr pBase, uint rva, IntPtr pLastRvaSection);
+
+            [DllImport("kernel32.dll", SetLastError = true)]
+            private static extern void SetLastError(uint dwErrCode);
         }
 
         private static void ParsePeFile(string executable, ILogger logger, Action<LOADED_IMAGE> action)
@@ -167,12 +180,14 @@ namespace GoogleTestAdapter.DiaResolver
             return imports;
         }
 
-        public static bool FindImport(string executable, string import, StringComparison comparisonType, ILogger logger)
+        public static bool FindImport(string executable, List<string> imports, StringComparison comparisonType, ILogger logger)
         {
             var found = false;
             ProcessImports(executable, logger, (currentImport) =>
             {
-                found = String.Compare(import, currentImport, comparisonType) == 0;
+                foreach (var import in imports)
+                    found = found || String.Compare(import, currentImport, comparisonType) == 0;
+
                 return !found; // Continue only if not found yet.
             });
             return found;
