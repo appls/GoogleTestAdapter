@@ -4,7 +4,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <packages>
 <# if (TestAdapterFlavor == "GTA") { #>
-  <package id="Microsoft.TestPlatform.ObjectModel" version="11.0.0" targetFramework="net45" />
   <package id="VSSDK.DTE" version="7.0.4" targetFramework="net45" />
   <package id="VSSDK.DTE.10" version="10.0.4" targetFramework="net45" />
   <package id="VSSDK.DTE.8" version="8.0.4" targetFramework="net45" />

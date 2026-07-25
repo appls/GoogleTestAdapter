@@ -9,7 +9,7 @@
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>GoogleTestAdapter.TestAdapter</RootNamespace>
     <AssemblyName>GoogleTestAdapter.TestAdapter.Tests</AssemblyName>
-    <TargetFrameworkVersion>$(FlavoredTargetFrameworkVersion)</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <ProjectTypeGuids>{3AC096D0-A1C2-E12C-1390-A8335801FDAB};{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}</ProjectTypeGuids>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
@@ -17,6 +17,7 @@
     <ReferencePath>$(ProgramFiles)\Common Files\microsoft shared\VSTT\$(VisualStudioVersion)\UITestExtensionPackages</ReferencePath>
     <IsCodedUITest>False</IsCodedUITest>
     <TestProjectType>UnitTest</TestProjectType>
+    <TargetFrameworkProfile />
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
@@ -43,21 +44,13 @@
   <Choose>
     <When Condition="'$(TestAdapterFlavor)' == 'GTA'">
       <ItemGroup>
-        <Reference Include="Microsoft.VisualStudio.TestPlatform.ObjectModel, Version=11.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-          <HintPath>$(NuGetPackages)Microsoft.TestPlatform.ObjectModel.11.0.0\lib\net35\Microsoft.VisualStudio.TestPlatform.ObjectModel.dll</HintPath>
-          <Private>True</Private>
-        </Reference>
+        <PackageReference Include="Microsoft.TestPlatform" Version="16.9.4" />
       </ItemGroup>
     </When>
     <Otherwise>
       <ItemGroup>
-        <Reference Include="Microsoft.TestPlatform.CoreUtilities, Version=15.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-          <HintPath>$(NuGetPackages)Microsoft.TestPlatform.ObjectModel.15.0.1\lib\net46\Microsoft.TestPlatform.CoreUtilities.dll</HintPath>
-        </Reference>
-        <Reference Include="Microsoft.VisualStudio.TestPlatform.ObjectModel, Version=15.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-          <HintPath>$(NuGetPackages)Microsoft.TestPlatform.ObjectModel.15.0.1\lib\net46\Microsoft.VisualStudio.TestPlatform.ObjectModel.dll</HintPath>
-          <Private>True</Private>
-        </Reference>
+        <PackageReference Include="Microsoft.TestPlatform" Version="16.9.4" />
+        <PackageReference Include="Microsoft.VisualStudio.Shell.15.0" Version="15.0.27005.2" />
       </ItemGroup>
     </Otherwise>
   </Choose>
@@ -127,26 +120,6 @@
     <None Include="Settings\runsettings.pictmodel" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Common.Dynamic.GTA\Common.Dynamic.GTA.csproj">
-      <Project>{17f4b73f-e4d3-4e40-98fc-788b1d0f8225}</Project>
-      <Name>Common.Dynamic.GTA</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Common\Common.csproj">
-      <Project>{bc05d210-68cd-47d0-ae8c-0f3168d1be73}</Project>
-      <Name>Common</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\DiaResolver\DiaResolver.csproj">
-      <Project>{fdc95d92-5e1e-4bdf-aa35-181851fce755}</Project>
-      <Name>DiaResolver</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\TestAdapter\TestAdapter.csproj">
-      <Project>{44c04e51-d543-4155-a57e-bbeb73d3f8e5}</Project>
-      <Name>TestAdapter</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Core\Core.csproj">
-      <Project>{7f4372da-70e2-48d0-bee2-8043528428d0}</Project>
-      <Name>Core</Name>
-    </ProjectReference>
     <ProjectReference Include="..\Tests.Common\Tests.Common.csproj">
       <Project>{2f0e4458-6c1c-461f-a60a-b731ad97e839}</Project>
       <Name>Tests.Common</Name>
